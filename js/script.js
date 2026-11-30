@@ -1,3 +1,12 @@
+const STORAGE_KEY = "floraDesk.plants.v1";
+const NAME_PATTERN = /^[\p{L}\p{M}0-9][\p{L}\p{M}0-9\s'’.-]{1,79}$/u;
+const TEXT_PATTERN = /^[\p{L}\p{M}0-9][\p{L}\p{M}0-9\s'’.-]{1,59}$/u;
+const QUANTITY_PATTERN = /^(0|[1-9]\d{0,6})$/;
+const PRICE_PATTERN = /^(0|[1-9]\d{0,7})([.,]\d{1,2})?$/;
+const IMAGE_URL_PATTERN = /^https?:\/\/(?:localhost|(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.)+[a-z]{2,}|(?:\d{1,3}\.){3}\d{1,3})(?::\d{1,5})?(?:[/?#][^\s]*)?$/i;
+let plants = [];
+let editingPlantId = null;
+
 async function loadPlants() {
     const response = await fetch("data/plants.json");
 
@@ -5,19 +14,47 @@ async function loadPlants() {
         throw new Error(`Plant data request failed: ${response.status}`);
     }
 
-    window.plantData = await response.json();
-    if (!Array.isArray(window.plantData.plants)) {
+    const data = await response.json();
+    if (!Array.isArray(data.plants)) {
         throw new Error("Plant data has an invalid format");
     }
 
-    displayPlants(window.plantData.plants);
+    const savedPlants = localStorage.getItem(STORAGE_KEY);
+    plants = savedPlants === null ? data.plants : JSON.parse(savedPlants);
+    if (!Array.isArray(plants) || !plants.every(isValidPlant)) {
+        throw new Error("Saved plant data has an invalid format");
+    }
+
+    window.plantData = { plants };
+    renderInventory();
 }
 
 loadPlants().catch((error) => {
     console.error("Unable to load plant data:", error);
     document.getElementById("plant-list").textContent =
         "Unable to load plants.";
+    setFormMessage("Impossible de charger l'inventaire. Vérifiez les données et rechargez la page.");
 });
+
+function isValidPlant(plant) {
+    return plant !== null &&
+        typeof plant === "object" &&
+        typeof plant.id === "string" &&
+        typeof plant.name === "string" &&
+        typeof plant.category === "string" &&
+        typeof plant.exposition === "string" &&
+        Number.isInteger(Number(plant.quantity)) &&
+        Number(plant.quantity) >= 0 &&
+        Number.isFinite(Number(plant.price)) &&
+        Number(plant.price) >= 0 &&
+        (plant.image === undefined || typeof plant.image === "string");
+}
+
+function renderInventory() {
+    window.plantData = { plants };
+    displayPlants(plants);
+    updateDashboard(plants);
+}
 
 function displayPlants(plants) {
     const plantList = document.getElementById("plant-list");
@@ -26,27 +63,246 @@ function displayPlants(plants) {
     plants.forEach((plant) => {
         const card = document.createElement("article");
         card.className = "plant-card";
+        card.dataset.plantId = plant.id;
 
         const image = document.createElement("img");
-        image.src = plant.image;
-        image.alt = plant.name;
+        if (plant.image) {
+            image.src = plant.image;
+            image.alt = plant.name;
+            image.loading = "lazy";
+        } else {
+            image.hidden = true;
+        }
 
         const name = document.createElement("h3");
         name.textContent = plant.name;
 
         const category = document.createElement("p");
-        category.textContent = plant.category;
+        category.textContent = `${plant.category} · ${plant.exposition}`;
+
+        const quantity = document.createElement("p");
+        quantity.className = "plant-quantity";
+        quantity.textContent = `Stock : ${plant.quantity}`;
 
         const price = document.createElement("p");
-        price.textContent = `${plant.price} €`;
+        price.textContent = `${Number(plant.price).toLocaleString("fr-FR", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        })} DH / unité`;
 
-        card.append(image, name, category, price);
+        if (Number(plant.quantity) <= 5) {
+            card.classList.add("plant-card-critical");
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "plant-actions";
+
+        const editButton = document.createElement("button");
+        editButton.className = "button button-secondary";
+        editButton.type = "button";
+        editButton.dataset.action = "edit";
+        editButton.textContent = "Modifier";
+        editButton.setAttribute("aria-label", `Modifier ${plant.name}`);
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "button button-danger";
+        deleteButton.type = "button";
+        deleteButton.dataset.action = "delete";
+        deleteButton.textContent = "Supprimer";
+        deleteButton.setAttribute("aria-label", `Supprimer ${plant.name}`);
+
+        actions.append(editButton, deleteButton);
+        card.append(image, name, category, quantity, price, actions);
         plantList.append(card);
     });
 }
 
+function updateDashboard(plants) {
+    const inStockPlants = plants.filter((plant) =>
+        Number(plant.quantity) > 0
+    );
+
+    const totalUnits = inStockPlants.reduce((total, plant) =>
+        total + Number(plant.quantity), 0
+    );
+
+    const inventoryValue = inStockPlants.reduce((total, plant) =>
+        total + (Number(plant.quantity) * Number(plant.price)), 0
+    );
+
+    document.getElementById("kpi-references").textContent =
+        inStockPlants.length.toLocaleString("fr-FR");
+
+    document.getElementById("kpi-units").textContent =
+        totalUnits.toLocaleString("fr-FR");
+
+    document.getElementById("kpi-value").textContent =
+        `${inventoryValue.toLocaleString("fr-FR", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        })} DH`;
+}
+
+function setFormMessage(message, isError = false) {
+    const messageElement = document.getElementById("form-message");
+    messageElement.textContent = message;
+    messageElement.classList.toggle("is-error", isError);
+}
+
+function resetPlantForm() {
+    document.getElementById("plant-form").reset();
+    editingPlantId = null;
+    document.getElementById("form-title").textContent = "Ajouter une plante";
+    document.getElementById("form-submit").textContent = "Ajouter la plante";
+    document.getElementById("form-cancel").hidden = true;
+    setFormMessage("");
+}
+
+function saveInventory(updatedPlants, successMessage) {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedPlants));
+    } catch (error) {
+        console.error("Unable to save inventory:", error);
+        setFormMessage("Impossible d'enregistrer les modifications dans ce navigateur.", true);
+        return false;
+    }
+
+    plants = updatedPlants;
+    renderInventory();
+    setFormMessage(successMessage);
+    return true;
+}
+
+function validatePlantForm(formData) {
+    const fields = [
+        ["name", NAME_PATTERN, "Le nom doit contenir entre 2 et 80 caractères valides."],
+        ["category", TEXT_PATTERN, "La catégorie doit contenir entre 2 et 60 caractères valides."],
+        ["exposition", TEXT_PATTERN, "L'exposition doit contenir entre 2 et 60 caractères valides."],
+        ["quantity", QUANTITY_PATTERN, "La quantité doit être un entier positif ou nul."],
+        ["price", PRICE_PATTERN, "Le prix doit être positif ou nul, avec au plus 2 décimales."]
+    ];
+    let firstInvalidInput = null;
+    let firstErrorMessage = "";
+
+    for (const [field, pattern, message] of fields) {
+        const input = document.getElementById(`plant-${field}`);
+        const isValid = pattern.test(formData.get(field).trim());
+        input.setCustomValidity(isValid ? "" : message);
+
+        if (!isValid && firstInvalidInput === null) {
+            firstInvalidInput = input;
+            firstErrorMessage = message;
+        }
+    }
+
+    const image = formData.get("image").trim();
+    const imageInput = document.getElementById("plant-image");
+    const imageMessage = "Saisissez une URL d'image HTTP ou HTTPS valide.";
+    const isImageValid = !image || IMAGE_URL_PATTERN.test(image);
+    imageInput.setCustomValidity(isImageValid ? "" : imageMessage);
+
+    if (!isImageValid && firstInvalidInput === null) {
+        firstInvalidInput = imageInput;
+        firstErrorMessage = imageMessage;
+    }
+
+    if (firstInvalidInput) {
+        setFormMessage(firstErrorMessage, true);
+        firstInvalidInput.reportValidity();
+        return false;
+    }
+
+    setFormMessage("");
+    return true;
+}
+
+const plantForm = document.getElementById("plant-form");
+
+plantForm.addEventListener("input", (event) => {
+    if (event.target instanceof HTMLInputElement) {
+        event.target.setCustomValidity("");
+        setFormMessage("");
+    }
+});
+
+plantForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+
+    if (!validatePlantForm(formData)) {
+        return;
+    }
+
+    const previousPlant = plants.find((plant) => plant.id === editingPlantId);
+    const plant = {
+        id: editingPlantId || `plt-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        name: formData.get("name").trim(),
+        category: formData.get("category").trim(),
+        exposition: formData.get("exposition").trim(),
+        quantity: Number(formData.get("quantity")),
+        price: Number(formData.get("price").trim().replace(",", ".")),
+        image: formData.get("image").trim(),
+        ...(previousPlant && {
+            scientificName: previousPlant.scientificName,
+            watering: previousPlant.watering
+        })
+    };
+
+    const updatedPlants = previousPlant
+        ? plants.map((item) => item.id === editingPlantId ? plant : item)
+        : [...plants, plant];
+
+    const successMessage = previousPlant ? "Plante mise à jour." : "Plante ajoutée.";
+    if (saveInventory(updatedPlants, successMessage)) {
+        resetPlantForm();
+        setFormMessage(successMessage);
+    }
+});
+
+document.getElementById("form-cancel").addEventListener("click", resetPlantForm);
+
+document.getElementById("plant-list").addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-action]");
+    if (!button) {
+        return;
+    }
+
+    const card = button.closest(".plant-card");
+    const plant = plants.find((item) => item.id === card.dataset.plantId);
+    if (!plant) {
+        return;
+    }
+
+    if (button.dataset.action === "edit") {
+        editingPlantId = plant.id;
+        document.getElementById("plant-name").value = plant.name;
+        document.getElementById("plant-category").value = plant.category;
+        document.getElementById("plant-exposition").value = plant.exposition;
+        document.getElementById("plant-quantity").value = plant.quantity;
+        document.getElementById("plant-price").value = plant.price;
+        document.getElementById("plant-image").value = plant.image || "";
+        document.getElementById("form-title").textContent = "Modifier une plante";
+        document.getElementById("form-submit").textContent = "Enregistrer";
+        document.getElementById("form-cancel").hidden = false;
+        setFormMessage(`Modification de ${plant.name}.`);
+        document.getElementById("plant-form").scrollIntoView({ behavior: "smooth" });
+        document.getElementById("plant-name").focus();
+        return;
+    }
+
+    if (button.dataset.action === "delete" &&
+        window.confirm(`Supprimer la plante « ${plant.name} » ?`)) {
+        const updatedPlants = plants.filter((item) => item.id !== plant.id);
+        if (saveInventory(updatedPlants, "Plante supprimée.")) {
+            if (editingPlantId === plant.id) {
+                resetPlantForm();
+            }
+        }
+    }
+});
+
 async function getWeather(latitude, longitude) {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,weather_code&timezone=auto`;
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,rain,wind_speed_10m,weather_code&timezone=auto`;
 
     try {
         const response = await fetch(url);
@@ -93,6 +349,9 @@ function displayWeather(weather) {
 
     document.getElementById("wind").textContent =
         weather.wind_speed_10m + " km/h";
+
+    document.getElementById("precipitation").textContent =
+        (weather.precipitation ?? 0).toFixed(1) + " mm";
 
     const [description, icon] =
         getWeatherDescription(weather.weather_code);

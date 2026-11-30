@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 
 <head>
     <meta charset="UTF-8">
@@ -58,6 +58,14 @@
                         <h3 id="wind">-- km/h</h3>
                     </div>
                 </div>
+
+                <div class="weather-detail">
+                    <span>🌧️</span>
+                    <div>
+                        <p>Precipitation</p>
+                        <h3 id="precipitation">-- mm</h3>
+                    </div>
+                </div>
             </div>
 
             <p id="weather-loading">Loading weather...</p>
@@ -66,8 +74,82 @@
         </div>
 
     </header>
+    <section class="dashboard" aria-labelledby="dashboard-title">
+        <div class="dashboard-heading">
+            <p>Inventaire en direct</p>
+            <h2 id="dashboard-title">Tableau de bord</h2>
+        </div>
+        <div class="kpi-grid">
+            <article class="kpi-card">
+                <span class="kpi-icon" aria-hidden="true">🌿</span>
+                <div>
+                    <p>Références en stock</p>
+                    <strong id="kpi-references">--</strong>
+                </div>
+            </article>
+            <article class="kpi-card">
+                <span class="kpi-icon" aria-hidden="true">📦</span>
+                <div>
+                    <p>Unités disponibles</p>
+                    <strong id="kpi-units">--</strong>
+                </div>
+            </article>
+            <article class="kpi-card">
+                <span class="kpi-icon" aria-hidden="true">💰</span>
+                <div>
+                    <p>Valeur du stock</p>
+                    <strong id="kpi-value">-- DH</strong>
+                </div>
+            </article>
+        </div>
+    </section>
     <section class="plants-section" aria-labelledby="plants-title">
-        <h2 id="plants-title">Our plants</h2>
+        <div class="plants-heading">
+            <div>
+                <p class="section-eyebrow">Catalogue</p>
+                <h2 id="plants-title">Gestion de l'inventaire</h2>
+            </div>
+        </div>
+        <form class="inventory-form" id="plant-form" novalidate>
+            <h3 id="form-title">Ajouter une plante</h3>
+            <div class="form-grid">
+                <label>
+                    Nom
+                    <input id="plant-name" name="name" type="text" required maxlength="80"
+                        autocomplete="off" aria-describedby="form-message">
+                </label>
+                <label>
+                    Catégorie
+                    <input id="plant-category" name="category" type="text" required maxlength="60"
+                        autocomplete="off">
+                </label>
+                <label>
+                    Exposition
+                    <input id="plant-exposition" name="exposition" type="text" required maxlength="60"
+                        autocomplete="off">
+                </label>
+                <label>
+                    Quantité
+                    <input id="plant-quantity" name="quantity" type="text" inputmode="numeric"
+                        required autocomplete="off">
+                </label>
+                <label>
+                    Prix unitaire (DH)
+                    <input id="plant-price" name="price" type="text" inputmode="decimal"
+                        required autocomplete="off">
+                </label>
+                <label class="form-image">
+                    URL de l'image (optionnelle)
+                    <input id="plant-image" name="image" type="url" autocomplete="url">
+                </label>
+            </div>
+            <p class="form-hint">Les modifications sont conservées dans ce navigateur.</p>
+            <div class="form-actions">
+                <button class="button button-primary" id="form-submit" type="submit">Ajouter la plante</button>
+                <button class="button button-secondary" id="form-cancel" type="button" hidden>Annuler</button>
+            </div>
+            <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
+        </form>
         <div class="plant-grid" id="plant-list">
             <p>Loading plants...</p>
         </div>
