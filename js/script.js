@@ -103,11 +103,11 @@ async function getUserLocation() {
             } else if (error.code === 2) {
                 showLocationError("Your location is unavailable.");
             } else {
-                showLocationError("Location request timed out.");
+                showLocationError("Location request timed out, try to refresh the page.");
             }
         },
 
-        { timeout: 3000 }
+        { timeout: 10000 }
     );
 }
 
