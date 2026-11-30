@@ -17,23 +17,54 @@
             <h1>FloraDesk</h1>
             <p>A little green goes a long way.</p>
         </div>
+
         <div class="weather-box">
-            <h2>Local Weather</h2>
 
-            <p id="weather-location">Detecting location...</p>
+            <div class="weather-header">
+                <div>
+                    <p class="weather-label">LOCAL WEATHER</p>
+                    <h2 id="weather-location">Detecting location...</h2>
+                </div>
 
-            <div id="weather-loading">Loading weather...</div>
-
-            <div id="weather-info" hidden>
-                <h3 id="temperature"></h3>
-                <p id="humidity"></p>
-                <p id="feels-like"></p>
-                <p id="wind"></p>
-                <p id="precipitation"></p>
+                <span class="weather-icon" id="weather-icon">🌤️</span>
             </div>
 
+            <div class="weather-main">
+                <h1 id="temperature">--°C</h1>
+                <p id="weather-description">Getting weather...</p>
+            </div>
+
+            <div class="weather-details">
+                <div class="weather-detail">
+                    <span>💧</span>
+                    <div>
+                        <p>Humidity</p>
+                        <h3 id="humidity">--%</h3>
+                    </div>
+                </div>
+
+                <div class="weather-detail">
+                    <span>🌡️</span>
+                    <div>
+                        <p>Feels like</p>
+                        <h3 id="feels-like">--°C</h3>
+                    </div>
+                </div>
+
+                <div class="weather-detail">
+                    <span>💨</span>
+                    <div>
+                        <p>Wind speed</p>
+                        <h3 id="wind">-- km/h</h3>
+                    </div>
+                </div>
+            </div>
+
+            <p id="weather-loading">Loading weather...</p>
             <p id="weather-error"></p>
+
         </div>
+
     </header>
 </body>
 <script src="js/script.js"></script>
