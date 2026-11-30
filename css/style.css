@@ -45,7 +45,7 @@ h1 {
 
 .content p {
     margin: 12px 0 0;
-    color: #d7e5b7;
+    color: #65fb14;
     font-size: 18px;
 }
 
@@ -97,7 +97,7 @@ h1 {
 
 .weather-details {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 12px;
 }
 
@@ -124,9 +124,35 @@ h1 {
     margin-top: 5px;
 }
 
+.maintenance-advice {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+    padding: 12px 15px;
+    border-radius: 12px;
+    background: rgba(215, 229, 183, 0.18);
+    text-align: left;
+}
+
+.maintenance-advice span {
+    font-size: 24px;
+}
+
+.maintenance-advice p {
+    margin: 0;
+    line-height: 1.35;
+}
+
 #weather-error {
     color: #ffb4b4;
     margin-top: 12px;
+}
+
+@media (max-width: 1000px) {
+    .weather-details {
+        grid-template-columns: repeat(2, 1fr);
+    }
 }
 
 @media (max-width: 700px) {
