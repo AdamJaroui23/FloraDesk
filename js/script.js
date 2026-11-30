@@ -1,3 +1,16 @@
+async function loadPlants() {
+    const response = await fetch("data/plants.json");
+
+    if (!response.ok) {
+        throw new Error(`Plant data request failed: ${response.status}`);
+    }
+
+    window.plantData = await response.json();
+}
+
+loadPlants().catch((error) => {
+    console.error("Unable to load plant data:", error);
+});
 
 async function getWeather(latitude, longitude) {
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,weather_code&timezone=auto`;
