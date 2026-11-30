@@ -6,11 +6,44 @@ async function loadPlants() {
     }
 
     window.plantData = await response.json();
+    if (!Array.isArray(window.plantData.plants)) {
+        throw new Error("Plant data has an invalid format");
+    }
+
+    displayPlants(window.plantData.plants);
 }
 
 loadPlants().catch((error) => {
     console.error("Unable to load plant data:", error);
+    document.getElementById("plant-list").textContent =
+        "Unable to load plants.";
 });
+
+function displayPlants(plants) {
+    const plantList = document.getElementById("plant-list");
+    plantList.replaceChildren();
+
+    plants.forEach((plant) => {
+        const card = document.createElement("article");
+        card.className = "plant-card";
+
+        const image = document.createElement("img");
+        image.src = plant.image;
+        image.alt = plant.name;
+
+        const name = document.createElement("h3");
+        name.textContent = plant.name;
+
+        const category = document.createElement("p");
+        category.textContent = plant.category;
+
+        const price = document.createElement("p");
+        price.textContent = `${plant.price} €`;
+
+        card.append(image, name, category, price);
+        plantList.append(card);
+    });
+}
 
 async function getWeather(latitude, longitude) {
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,weather_code&timezone=auto`;
