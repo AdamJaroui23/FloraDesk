@@ -107,7 +107,7 @@ async function getUserLocation() {
             }
         },
 
-        { timeout: 10000 }
+        { timeout: 6000 }
     );
 }
 
