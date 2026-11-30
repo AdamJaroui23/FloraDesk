@@ -59,3 +59,32 @@ h1 {
     border-radius: 12px;
     backdrop-filter: blur(8px);
 }
+
+.weather-box {
+    position: relative;
+    top: -100px;
+    width: 60%;
+    height: 320px;
+    margin: 8px auto 0;
+    border: 1px solid #fffdf5;
+    border-radius: 12px;
+    backdrop-filter: blur(8px);
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.weather-box h2 {
+    margin-top: 0;
+}
+
+#temperature {
+    font-size: 36px;
+}
+
+#weather-location {
+    opacity: 0.7;
+}
+
+#weather-error {
+    color: red;
+}

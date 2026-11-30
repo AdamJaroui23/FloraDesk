@@ -17,7 +17,25 @@
             <h1>FloraDesk</h1>
             <p>A little green goes a long way.</p>
         </div>
-        <div class="weather-box"></div>
+        <div class="weather-box">
+            <h2>Local Weather</h2>
+
+            <p id="weather-location">Detecting location...</p>
+
+            <div id="weather-loading">Loading weather...</div>
+
+            <div id="weather-info" hidden>
+                <h3 id="temperature"></h3>
+                <p id="humidity"></p>
+                <p id="feels-like"></p>
+                <p id="wind"></p>
+                <p id="precipitation"></p>
+            </div>
+
+            <p id="weather-error"></p>
+        </div>
     </header>
 </body>
+<script src="js/script.js"></script>
+
 </html>
