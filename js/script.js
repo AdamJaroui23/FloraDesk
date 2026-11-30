@@ -21,29 +21,61 @@ async function getWeather(latitude, longitude) {
 }
 
 
-async function getUserLocation() {
-    navigator.geolocation.getCurrentPosition(async (position) => {
-        const latitude = position.coords.latitude;
-        const longitude = position.coords.longitude;
 
-        const cityURL = `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`;
+function getUserLocation() {
+    if (!navigator.geolocation) {
+        showLocationError("Your browser does not support geolocation.");
+        return;
+    }
 
-        const cityResponse = await fetch(cityURL);
-        const cityData = await cityResponse.json();
+    navigator.geolocation.getCurrentPosition(
+        async (position) => {
+            try {
+                const latitude = position.coords.latitude;
+                const longitude = position.coords.longitude;
 
-        const city = cityData.address.city ||
-            cityData.address.town ||
-            cityData.address.village ||
-            "Unknown city";
+                const cityURL = `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`;
 
-        document.getElementById("weather-location").textContent = city;
+                const response = await fetch(cityURL);
+                const cityData = await response.json();
 
-        getWeather(latitude, longitude);
+                const address = cityData.address;
 
-    }, () => {
-        document.getElementById("weather-location").textContent =
-            "Location not detected";
-    });
+                const city = address.city ||
+                    address.town ||
+                    address.village ||
+                    "Unknown city";
+
+                document.getElementById("weather-location").textContent = city;
+
+                getWeather(latitude, longitude);
+
+            } catch (error) {
+                showLocationError("Unable to retrieve your city.");
+            }
+        },
+
+        (error) => {
+            if (error.code === 1) {
+                showLocationError("You denied location permission.");
+            } else if (error.code === 2) {
+                showLocationError("Your location is unavailable.");
+            } else {
+                showLocationError("Location request timed out.");
+            }
+        },
+
+        { timeout: 3000 }
+    );
+}
+
+function showLocationError(message) {
+    document.getElementById("weather-location").textContent =
+        "Location unavailable";
+
+    document.getElementById("weather-loading").hidden = true;
+
+    document.getElementById("weather-error").textContent = message;
 }
 
 getUserLocation();
