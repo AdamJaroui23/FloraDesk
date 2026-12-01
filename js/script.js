@@ -264,7 +264,7 @@ plantForm.addEventListener("submit", (event) => {
 
 document.getElementById("form-cancel").addEventListener("click", resetPlantForm);
 
-document.getElementById("plant-list").addEventListener("click", (event) => {
+document.getElementById("plant-list").addEventListener("click", async (event) => {
     const button = event.target.closest("button[data-action]");
     if (!button) {
         return;
@@ -293,8 +293,23 @@ document.getElementById("plant-list").addEventListener("click", (event) => {
         return;
     }
 
-    if (button.dataset.action === "delete" &&
-        window.confirm(`Supprimer la plante « ${plant.name} » ?`)) {
+    if (button.dataset.action === "delete") {
+        const result = await Swal.fire({
+            title: "Supprimer cette plante ?",
+            text: `Voulez-vous vraiment supprimer « ${plant.name} » ?`,
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Oui, supprimer",
+            cancelButtonText: "Annuler",
+            confirmButtonColor: "#a12e21",
+            cancelButtonColor: "#315a3d",
+            reverseButtons: true
+        });
+
+        if (!result.isConfirmed) {
+            return;
+        }
+
         const updatedPlants = plants.filter((item) => item.id !== plant.id);
         if (saveInventory(updatedPlants, "Plante supprimée.")) {
             if (editingPlantId === plant.id) {
