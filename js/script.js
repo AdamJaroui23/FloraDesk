@@ -90,8 +90,11 @@ function displayPlants(plants) {
             maximumFractionDigits: 2
         })} DH / unité`;
 
-        if (Number(plant.quantity) <= 5) {
-            card.classList.add("plant-card-critical");
+        const stockQuantity = Number(plant.quantity);
+        if (stockQuantity === 0) {
+            card.classList.add("plant-card-out-of-stock");
+        } else if (stockQuantity < 5) {
+            card.classList.add("plant-card-low-stock");
         }
 
         const actions = document.createElement("div");
