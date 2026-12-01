@@ -392,6 +392,55 @@ h1 {
     margin: 14px 16px 0;
 }
 
+.wrapper {
+    position: relative;
+    display: flex;
+    min-width: 100px;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto 24px;
+}
+
+.search-icon {
+    position: absolute;
+    top: 50%;
+    left: 8px;
+    width: 14px;
+    transform: translateY(-50%);
+}
+
+.clear-icon {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    width: 10px;
+    cursor: pointer;
+    visibility: hidden;
+    transform: translateY(-50%);
+}
+
+.search {
+    box-sizing: border-box;
+    min-height: 44px;
+    width: 100%;
+    padding: 10px 32px 10px 36px;
+    border: 1px solid #b9c9a7;
+    border-radius: 8px;
+    background: #fff;
+    color: #142a1e;
+    font: inherit;
+}
+
+.search:hover,
+.search:focus {
+    border-color: #91ad68;
+}
+
+.search:focus-visible {
+    outline: 3px solid #91ad68;
+    outline-offset: 2px;
+}
+
 @media (max-width: 700px) {
     .weather-box {
         width: 95%;
