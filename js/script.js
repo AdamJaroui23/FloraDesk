@@ -6,6 +6,7 @@ const PRICE_PATTERN = /^(0|[1-9]\d{0,7})([.,]\d{1,2})?$/;
 const IMAGE_URL_PATTERN = /^https?:\/\/(?:localhost|(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.)+[a-z]{2,}|(?:\d{1,3}\.){3}\d{1,3})(?::\d{1,5})?(?:[/?#][^\s]*)?$/i;
 let plants = [];
 let editingPlantId = null;
+let searchTerm = "";
 
 async function loadPlants() {
     const response = await fetch("data/plants.json");
@@ -52,13 +53,36 @@ function isValidPlant(plant) {
 
 function renderInventory() {
     window.plantData = { plants };
-    displayPlants(plants);
+    displayPlants(getFilteredPlants());
     updateDashboard(plants);
+}
+
+function getFilteredPlants() {
+    const normalizedSearchTerm = searchTerm.trim().toLocaleLowerCase();
+    if (!normalizedSearchTerm) {
+        return plants;
+    }
+
+    return plants.filter((plant) =>
+        [plant.name, plant.category, plant.exposition].some((value) =>
+            value.toLocaleLowerCase().includes(normalizedSearchTerm)
+        )
+    );
 }
 
 function displayPlants(plants) {
     const plantList = document.getElementById("plant-list");
     plantList.replaceChildren();
+
+    if (plants.length === 0) {
+        const emptyMessage = document.createElement("p");
+        emptyMessage.className = "plant-empty";
+        emptyMessage.textContent = searchTerm.trim()
+            ? "Aucune plante trouvée."
+            : "Aucune plante dans l'inventaire.";
+        plantList.append(emptyMessage);
+        return;
+    }
 
     plants.forEach((plant) => {
         const card = document.createElement("article");
@@ -448,15 +472,16 @@ getUserLocation();
 const clearIcon = document.querySelector(".clear-icon");
 const searchBar = document.querySelector(".search");
 
-searchBar.addEventListener("keyup", () => {
-    if (searchBar.value && clearIcon.style.visibility != "visible") {
-        clearIcon.style.visibility = "visible";
-    } else if (!searchBar.value) {
-        clearIcon.style.visibility = "hidden";
-    }
+searchBar.addEventListener("input", () => {
+    searchTerm = searchBar.value;
+    clearIcon.style.visibility = searchTerm.trim() ? "visible" : "hidden";
+    displayPlants(getFilteredPlants());
 });
 
 clearIcon.addEventListener("click", () => {
     searchBar.value = "";
+    searchTerm = "";
     clearIcon.style.visibility = "hidden";
-})
+    displayPlants(getFilteredPlants());
+    searchBar.focus();
+});

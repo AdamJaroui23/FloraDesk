@@ -329,6 +329,13 @@ h1 {
     gap: 20px;
 }
 
+.plant-empty {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: #5d7158;
+    text-align: center;
+}
+
 .plant-card {
     overflow: hidden;
     padding-bottom: 16px;
