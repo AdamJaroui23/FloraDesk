@@ -7,6 +7,7 @@ const IMAGE_URL_PATTERN = /^https?:\/\/(?:localhost|(?:[a-z\d](?:[a-z\d-]{0,61}[
 let plants = [];
 let editingPlantId = null;
 let searchTerm = "";
+let selectedCategory = "";
 
 async function loadPlants() {
     const response = await fetch("data/plants.json");
@@ -53,21 +54,62 @@ function isValidPlant(plant) {
 
 function renderInventory() {
     window.plantData = { plants };
+    updateCategoryFilterOptions();
     displayPlants(getFilteredPlants());
     updateDashboard(plants);
 }
 
 function getFilteredPlants() {
     const normalizedSearchTerm = searchTerm.trim().toLocaleLowerCase();
-    if (!normalizedSearchTerm) {
-        return plants;
+    return plants.filter((plant) => {
+        const matchesCategory = !selectedCategory ||
+            plant.category.toLocaleLowerCase() === selectedCategory.toLocaleLowerCase();
+        const matchesSearch = !normalizedSearchTerm ||
+            [plant.name, plant.category, plant.exposition].some((value) =>
+                value.toLocaleLowerCase().includes(normalizedSearchTerm)
+            );
+
+        return matchesCategory && matchesSearch;
+    });
+}
+
+function updateCategoryFilterOptions() {
+    const categoryFilter = document.getElementById("category-filter");
+    if (!categoryFilter) {
+        return;
     }
 
-    return plants.filter((plant) =>
-        [plant.name, plant.category, plant.exposition].some((value) =>
-            value.toLocaleLowerCase().includes(normalizedSearchTerm)
-        )
+    const categories = [...new Set(plants
+        .map((plant) => plant.category.trim())
+        .filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, "fr", { sensitivity: "base" }));
+
+    const previousCategory = selectedCategory;
+    categoryFilter.replaceChildren();
+
+    const allOption = document.createElement("option");
+    allOption.value = "";
+    allOption.textContent = "Toutes les catégories";
+    categoryFilter.append(allOption);
+
+    categories.forEach((category) => {
+        const option = document.createElement("option");
+        option.value = category;
+        option.textContent = category;
+        categoryFilter.append(option);
+    });
+
+    const matchingCategory = categories.find((category) =>
+        category.toLocaleLowerCase() === previousCategory.toLocaleLowerCase()
     );
+
+    if (matchingCategory) {
+        selectedCategory = matchingCategory;
+        categoryFilter.value = matchingCategory;
+    } else {
+        selectedCategory = "";
+        categoryFilter.value = "";
+    }
 }
 
 function displayPlants(plants) {
@@ -77,7 +119,7 @@ function displayPlants(plants) {
     if (plants.length === 0) {
         const emptyMessage = document.createElement("p");
         emptyMessage.className = "plant-empty";
-        emptyMessage.textContent = searchTerm.trim()
+        emptyMessage.textContent = searchTerm.trim() || selectedCategory
             ? "Aucune plante trouvée."
             : "Aucune plante dans l'inventaire.";
         plantList.append(emptyMessage);
@@ -485,3 +527,12 @@ clearIcon.addEventListener("click", () => {
     displayPlants(getFilteredPlants());
     searchBar.focus();
 });
+
+const categoryFilter = document.getElementById("category-filter");
+
+if (categoryFilter) {
+    categoryFilter.addEventListener("change", () => {
+        selectedCategory = categoryFilter.value;
+        displayPlants(getFilteredPlants());
+    });
+}

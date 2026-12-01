@@ -405,7 +405,47 @@ h1 {
     min-width: 100px;
     width: 100%;
     max-width: 420px;
+    margin: 0;
+}
+
+.inventory-controls {
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    gap: 12px;
+    max-width: 760px;
     margin: 0 auto 24px;
+}
+
+.category-filter-label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: #4b6651;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.category-filter {
+    box-sizing: border-box;
+    min-height: 44px;
+    min-width: 220px;
+    padding: 10px 36px 10px 12px;
+    border: 1px solid #b9c9a7;
+    border-radius: 8px;
+    background: #fff;
+    color: #142a1e;
+    font: inherit;
+}
+
+.category-filter:hover,
+.category-filter:focus {
+    border-color: #91ad68;
+}
+
+.category-filter:focus-visible {
+    outline: 3px solid #91ad68;
+    outline-offset: 2px;
 }
 
 .search-icon {
@@ -449,6 +489,19 @@ h1 {
 }
 
 @media (max-width: 700px) {
+    .inventory-controls {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .wrapper {
+        max-width: none;
+    }
+
+    .category-filter {
+        width: 100%;
+    }
+
     .weather-box {
         width: 95%;
         padding: 18px;
