@@ -162,6 +162,18 @@
                     <option value="">Toutes les catégories</option>
                 </select>
             </label>
+            <label class="category-filter-label" for="plant-sort">
+                Trier par
+                <select id="plant-sort" class="category-filter" aria-label="Trier les plantes">
+                    <option value="">Ordre par défaut</option>
+                    <option value="name-asc">Nom (A-Z)</option>
+                    <option value="name-desc">Nom (Z-A)</option>
+                    <option value="price-asc">Prix (croissant)</option>
+                    <option value="price-desc">Prix (décroissant)</option>
+                    <option value="quantity-asc">Stock (croissant)</option>
+                    <option value="quantity-desc">Stock (décroissant)</option>
+                </select>
+            </label>
         </div>
         <div class="plant-grid" id="plant-list">
             <p>Loading plants...</p>

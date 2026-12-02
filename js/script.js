@@ -8,6 +8,7 @@ let plants = [];
 let editingPlantId = null;
 let searchTerm = "";
 let selectedCategory = "";
+let selectedSort = "";
 
 async function loadPlants() {
     const response = await fetch("data/plants.json");
@@ -61,7 +62,7 @@ function renderInventory() {
 
 function getFilteredPlants() {
     const normalizedSearchTerm = searchTerm.trim().toLocaleLowerCase();
-    return plants.filter((plant) => {
+    const filteredPlants = plants.filter((plant) => {
         const matchesCategory = !selectedCategory ||
             plant.category.toLocaleLowerCase() === selectedCategory.toLocaleLowerCase();
         const matchesSearch = !normalizedSearchTerm ||
@@ -70,6 +71,29 @@ function getFilteredPlants() {
             );
 
         return matchesCategory && matchesSearch;
+    });
+
+    if (!selectedSort) {
+        return filteredPlants;
+    }
+
+    return filteredPlants.sort((first, second) => {
+        switch (selectedSort) {
+            case "name-asc":
+                return first.name.localeCompare(second.name, "fr", { sensitivity: "base" });
+            case "name-desc":
+                return second.name.localeCompare(first.name, "fr", { sensitivity: "base" });
+            case "price-asc":
+                return Number(first.price) - Number(second.price);
+            case "price-desc":
+                return Number(second.price) - Number(first.price);
+            case "quantity-asc":
+                return Number(first.quantity) - Number(second.quantity);
+            case "quantity-desc":
+                return Number(second.quantity) - Number(first.quantity);
+            default:
+                return 0;
+        }
     });
 }
 
@@ -533,6 +557,15 @@ const categoryFilter = document.getElementById("category-filter");
 if (categoryFilter) {
     categoryFilter.addEventListener("change", () => {
         selectedCategory = categoryFilter.value;
+        displayPlants(getFilteredPlants());
+    });
+}
+
+const plantSort = document.getElementById("plant-sort");
+
+if (plantSort) {
+    plantSort.addEventListener("change", () => {
+        selectedSort = plantSort.value;
         displayPlants(getFilteredPlants());
     });
 }
