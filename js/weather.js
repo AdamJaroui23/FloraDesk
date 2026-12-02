@@ -1,4 +1,4 @@
-const getElement = id => document.getElementById(id);
+const getWeatherElement = id => document.getElementById(id);
 
 const weatherDescriptions = [
     { maxCode: 3, description: "Partly cloudy", icon: "🌤️" },
@@ -57,8 +57,8 @@ function updatePlantCareAdvice(weather) {
         };
     }
 
-    getElement("advice-icon").textContent = advice.icon;
-    getElement("maintenance-advice").textContent = advice.message;
+    getWeatherElement("advice-icon").textContent = advice.icon;
+    getWeatherElement("maintenance-advice").textContent = advice.message;
 }
 
 async function fetchJSON(url, errorMessage) {
@@ -91,19 +91,19 @@ async function getWeather(latitude, longitude) {
         };
 
         for (const [elementId, value] of Object.entries(valuesToDisplay)) {
-            getElement(elementId).textContent = value;
+            getWeatherElement(elementId).textContent = value;
         }
 
         const weather = getWeatherDescription(currentWeather.weather_code);
-        getElement("weather-description").textContent = weather.description;
-        getElement("weather-icon").textContent = weather.icon;
+        getWeatherElement("weather-description").textContent = weather.description;
+        getWeatherElement("weather-icon").textContent = weather.icon;
         updatePlantCareAdvice(currentWeather);
     } catch (error) {
         console.error(error);
-        getElement("weather-error").textContent =
+        getWeatherElement("weather-error").textContent =
             "Unable to load weather information.";
     } finally {
-        getElement("weather-loading").hidden = true;
+        getWeatherElement("weather-loading").hidden = true;
     }
 }
 
@@ -133,7 +133,7 @@ function getLocation() {
 
         try {
             const city = await getCityName(latitude, longitude);
-            getElement("weather-location").textContent = city;
+            getWeatherElement("weather-location").textContent = city;
             await getWeather(latitude, longitude);
         } catch (error) {
             console.error(error);
@@ -145,9 +145,9 @@ function getLocation() {
 }
 
 function showLocationError(message) {
-    getElement("weather-location").textContent = "Location unavailable";
-    getElement("weather-loading").hidden = true;
-    getElement("weather-error").textContent = message;
+    getWeatherElement("weather-location").textContent = "Location unavailable";
+    getWeatherElement("weather-loading").hidden = true;
+    getWeatherElement("weather-error").textContent = message;
 }
 
 getLocation();
