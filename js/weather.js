@@ -20,6 +20,47 @@ function getWeatherDescription(code) {
     };
 }
 
+function updatePlantCareAdvice(weather) {
+    let advice;
+    const temperature = Number(weather.temperature_2m);
+    const precipitation = Number(weather.precipitation);
+    const windSpeed = Number(weather.wind_speed_10m);
+    const weatherCode = Number(weather.weather_code);
+    const isRaining =
+        (weatherCode >= 51 && weatherCode <= 67) ||
+        (weatherCode >= 80 && weatherCode <= 82);
+
+    if (temperature <= 5) {
+        advice = {
+            icon: "❄️",
+            message: "Cold conditions: protect sensitive plants from frost."
+        };
+    } else if (temperature >= 30) {
+        advice = {
+            icon: "☀️",
+            message: "Hot conditions: water plants early and check soil moisture."
+        };
+    } else if (precipitation > 0 || isRaining) {
+        advice = {
+            icon: "🌧️",
+            message: "Rainy conditions: check the soil before watering."
+        };
+    } else if (windSpeed >= 30) {
+        advice = {
+            icon: "💨",
+            message: "Strong winds: move potted plants to a sheltered spot."
+        };
+    } else {
+        advice = {
+            icon: "🌱",
+            message: "Mild conditions: check soil moisture before watering."
+        };
+    }
+
+    getElement("advice-icon").textContent = advice.icon;
+    getElement("maintenance-advice").textContent = advice.message;
+}
+
 async function fetchJSON(url, errorMessage) {
     const response = await fetch(url);
 
@@ -56,6 +97,7 @@ async function getWeather(latitude, longitude) {
         const weather = getWeatherDescription(currentWeather.weather_code);
         getElement("weather-description").textContent = weather.description;
         getElement("weather-icon").textContent = weather.icon;
+        updatePlantCareAdvice(currentWeather);
     } catch (error) {
         console.error(error);
         getElement("weather-error").textContent =
