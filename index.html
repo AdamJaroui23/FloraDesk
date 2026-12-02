@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 
 <head>
     <meta charset="UTF-8">
@@ -17,7 +17,172 @@
             <h1>FloraDesk</h1>
             <p>A little green goes a long way.</p>
         </div>
-        <div class="weather-box"></div>
+
+        <div class="weather-box">
+
+            <div class="weather-header">
+                <div>
+                    <p class="weather-label">LOCAL WEATHER</p>
+                    <h2 id="weather-location">Detecting location...</h2>
+                </div>
+
+                <span class="weather-icon" id="weather-icon">🌤️</span>
+            </div>
+
+            <div class="weather-main">
+                <h1 id="temperature">--°C</h1>
+                <p id="weather-description">Getting weather...</p>
+            </div>
+
+            <div class="weather-details">
+                <div class="weather-detail">
+                    <span>💧</span>
+                    <div>
+                        <p>Humidity</p>
+                        <h3 id="humidity">--%</h3>
+                    </div>
+                </div>
+
+                <div class="weather-detail">
+                    <span>🌡️</span>
+                    <div>
+                        <p>Feels like</p>
+                        <h3 id="feels-like">--°C</h3>
+                    </div>
+                </div>
+
+                <div class="weather-detail">
+                    <span>💨</span>
+                    <div>
+                        <p>Wind speed</p>
+                        <h3 id="wind">-- km/h</h3>
+                    </div>
+                </div>
+
+                <div class="weather-detail">
+                    <span>🌧️</span>
+                    <div>
+                        <p>Precipitation</p>
+                        <h3 id="precipitation">-- mm</h3>
+                    </div>
+                </div>
+            </div>
+
+            <p id="weather-loading">Loading weather...</p>
+            <p id="weather-error"></p>
+
+        </div>
+
     </header>
+    <section class="dashboard" aria-labelledby="dashboard-title">
+        <div class="dashboard-heading">
+            <p>Inventaire en direct</p>
+            <h2 id="dashboard-title">Tableau de bord</h2>
+        </div>
+        <div class="kpi-grid">
+            <article class="kpi-card">
+                <span class="kpi-icon" aria-hidden="true">🌿</span>
+                <div>
+                    <p>Références en stock</p>
+                    <strong id="kpi-references">--</strong>
+                </div>
+            </article>
+            <article class="kpi-card">
+                <span class="kpi-icon" aria-hidden="true">📦</span>
+                <div>
+                    <p>Unités disponibles</p>
+                    <strong id="kpi-units">--</strong>
+                </div>
+            </article>
+            <article class="kpi-card">
+                <span class="kpi-icon" aria-hidden="true">💰</span>
+                <div>
+                    <p>Valeur du stock</p>
+                    <strong id="kpi-value">-- DH</strong>
+                </div>
+            </article>
+        </div>
+    </section>
+    <section class="plants-section" aria-labelledby="plants-title">
+        <div class="plants-heading">
+            <div>
+                <p class="section-eyebrow">Catalogue</p>
+                <h2 id="plants-title">Gestion de l'inventaire</h2>
+            </div>
+        </div>
+        <form class="inventory-form" id="plant-form" novalidate>
+            <h3 id="form-title">Ajouter une plante</h3>
+            <div class="form-grid">
+                <label>
+                    Nom
+                    <input id="plant-name" name="name" type="text" required maxlength="80" autocomplete="off"
+                        aria-describedby="form-message">
+                </label>
+                <label>
+                    Catégorie
+                    <input id="plant-category" name="category" type="text" required maxlength="60" autocomplete="off">
+                </label>
+                <label>
+                    Exposition
+                    <input id="plant-exposition" name="exposition" type="text" required maxlength="60"
+                        autocomplete="off">
+                </label>
+                <label>
+                    Quantité
+                    <input id="plant-quantity" name="quantity" type="text" inputmode="numeric" required
+                        autocomplete="off">
+                </label>
+                <label>
+                    Prix unitaire (DH)
+                    <input id="plant-price" name="price" type="text" inputmode="decimal" required autocomplete="off">
+                </label>
+                <label class="form-image">
+                    URL de l'image (optionnelle)
+                    <input id="plant-image" name="image" type="url" autocomplete="url">
+                </label>
+            </div>
+            <p class="form-hint">Les modifications sont conservées dans ce navigateur.</p>
+            <div class="form-actions">
+                <button class="button button-primary" id="form-submit" type="submit">Ajouter la plante</button>
+                <button class="button button-secondary" id="form-cancel" type="button" hidden>Annuler</button>
+            </div>
+            <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
+        </form>
+        <div class="inventory-controls">
+            <div class="wrapper">
+                <img class="search-icon"
+                    src="data:image/svg+xml;utf8;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iaXNvLTg4NTktMSI/Pgo8IS0tIEdlbmVyYXRvcjogQWRvYmUgSWxsdXN0cmF0b3IgMTkuMC4wLCBTVkcgRXhwb3J0IFBsdWctSW4gLiBTVkcgVmVyc2lvbjogNi4wMCBCdWlsZCAwKSAgLS0+CjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgdmVyc2lvbj0iMS4xIiBpZD0iQ2FwYV8xIiB4PSIwcHgiIHk9IjBweCIgdmlld0JveD0iMCAwIDU2Ljk2NiA1Ni45NjYiIHN0eWxlPSJlbmFibGUtYmFja2dyb3VuZDpuZXcgMCAwIDU2Ljk2NiA1Ni45NjY7IiB4bWw6c3BhY2U9InByZXNlcnZlIiB3aWR0aD0iMTZweCIgaGVpZ2h0PSIxNnB4Ij4KPHBhdGggZD0iTTU1LjE0Niw1MS44ODdMNDEuNTg4LDM3Ljc4NmMzLjQ4Ni00LjE0NCw1LjM5Ni05LjM1OCw1LjM5Ni0xNC43ODZjMC0xMi42ODItMTAuMzE4LTIzLTIzLTIzcy0yMywxMC4zMTgtMjMsMjMgIHMxMC4zMTgsMjMsMjMsMjNjNC43NjEsMCw5LjI5OC0xLjQzNiwxMy4xNzctNC4xNjJsMTMuNjYxLDE0LjIwOGMwLjU3MSwwLjU5MywxLjMzOSwwLjkyLDIuMTYyLDAuOTIgIGMwLjc3OSwwLDEuNTE4LTAuMjk3LDIuMDc5LTAuODM3QzU2LjI1NSw1NC45ODIsNTYuMjkzLDUzLjA4LDU1LjE0Niw1MS44ODd6IE0yMy45ODQsNmM5LjM3NCwwLDE3LDcuNjI2LDE3LDE3cy03LjYyNiwxNy0xNywxNyAgcy0xNy03LjYyNi0xNy0xN1MxNC42MSw2LDIzLjk4NCw2eiIgZmlsbD0iIzAwMDAwMCIvPgo8Zz4KPC9nPgo8Zz4KPC9nPgo8Zz4KPC9nPgo8Zz4KPC9nPgo8Zz4KPC9nPgo8Zz4KPC9nPgo8Zz4KPC9nPgo8Zz4KPC9nPgo8Zz4KPC9nPgo8Zz4KPC9nPgo8Zz4KPC9nPgo8Zz4KPC9nPgo8Zz4KPC9nPgo8Zz4KPC9nPgo8Zz4KPC9nPgo8L3N2Zz4K" />
+                <input class="search" placeholder="Search for plants..." type="text">
+                <img class="clear-icon"
+                    src="data:image/svg+xml;utf8;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iaXNvLTg4NTktMSI/Pgo8IS0tIEdlbmVyYXRvcjogQWRvYmUgSWxsdXN0cmF0b3IgMTkuMC4wLCBTVkcgRXhwb3J0IFBsdWctSW4gLiBTVkcgVmVyc2lvbjogNi4wMCBCdWlsZCAwKSAgLS0+CjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgdmVyc2lvbj0iMS4xIiBpZD0iQ2FwYV8xIiB4PSIwcHgiIHk9IjBweCIgdmlld0JveD0iMCAwIDUxLjk3NiA1MS45NzYiIHN0eWxlPSJlbmFibGUtYmFja2dyb3VuZDpuZXcgMCAwIDUxLjk3NiA1MS45NzY7IiB4bWw6c3BhY2U9InByZXNlcnZlIiB3aWR0aD0iMTZweCIgaGVpZ2h0PSIxNnB4Ij4KPGc+Cgk8cGF0aCBkPSJNNDQuMzczLDcuNjAzYy0xMC4xMzctMTAuMTM3LTI2LjYzMi0xMC4xMzgtMzYuNzcsMGMtMTAuMTM4LDEwLjEzOC0xMC4xMzcsMjYuNjMyLDAsMzYuNzdzMjYuNjMyLDEwLjEzOCwzNi43NywwICAgQzU0LjUxLDM0LjIzNSw1NC41MSwxNy43NCw0NC4zNzMsNy42MDN6IE0zNi4yNDEsMzYuMjQxYy0wLjc4MSwwLjc4MS0yLjA0NywwLjc4MS0yLjgyOCwwbC03LjQyNS03LjQyNWwtNy43NzgsNy43NzggICBjLTAuNzgxLDAuNzgxLTIuMDQ3LDAuNzgxLTIuODI4LDBjLTAuNzgxLTAuNzgxLTAuNzgxLTIuMDQ3LDAtMi44MjhsNy43NzgtNy43NzhsLTcuNDI1LTcuNDI1Yy0wLjc4MS0wLjc4MS0wLjc4MS0yLjA0OCwwLTIuODI4ICAgYzAuNzgxLTAuNzgxLDIuMDQ3LTAuNzgxLDIuODI4LDBsNy40MjUsNy40MjVsNy4wNzEtNy4wNzFjMC43ODEtMC43ODEsMi4wNDctMC43ODEsMi44MjgsMGMwLjc4MSwwLjc4MSwwLjc4MSwyLjA0NywwLDIuODI4ICAgbC03LjA3MSw3LjA3MWw3LjQyNSw3LjQyNUMzNy4wMjIsMzQuMTk0LDM3LjAyMiwzNS40NiwzNi4yNDEsMzYuMjQxeiIgZmlsbD0iIzAwMDAwMCIvPgo8L2c+CjxnPgo8L2c+CjxnPgo8L2c+CjxnPgo8L2c+CjxnPgo8L2c+CjxnPgo8L2c+CjxnPgo8L2c+CjxnPgo8L2c+CjxnPgo8L2c+CjxnPgo8L2c+CjxnPgo8L2c+CjxnPgo8L2c+CjxnPgo8L2c+CjxnPgo8L2c+CjxnPgo8L2c+CjxnPgo8L2c+Cjwvc3ZnPgo=" />
+            </div>
+            <label class="category-filter-label" for="category-filter">
+                Catégorie
+                <select id="category-filter" class="category-filter" aria-label="Filtrer par catégorie">
+                    <option value="">Toutes les catégories</option>
+                </select>
+            </label>
+            <label class="category-filter-label" for="plant-sort">
+                Trier par
+                <select id="plant-sort" class="category-filter" aria-label="Trier les plantes">
+                    <option value="">Ordre par défaut</option>
+                    <option value="name-asc">Nom (A-Z)</option>
+                    <option value="name-desc">Nom (Z-A)</option>
+                    <option value="price-asc">Prix (croissant)</option>
+                    <option value="price-desc">Prix (décroissant)</option>
+                    <option value="quantity-asc">Stock (croissant)</option>
+                    <option value="quantity-desc">Stock (décroissant)</option>
+                </select>
+            </label>
+        </div>
+        <div class="plant-grid" id="plant-list">
+            <p>Loading plants...</p>
+        </div>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/inventory.js"></script>
+    <script src="js/weather.js"></script>
 </body>
+
 </html>
