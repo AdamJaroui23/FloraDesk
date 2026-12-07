@@ -14,4 +14,10 @@ FloraDesk is a browser-based plant inventory dashboard.
 - From the project folder, start a local web server:
 - Open [http://localhost:8000] in your browser.
 
+  
+## Live deployment
+
+The project is deployed on Netlify: [https://floradesk.netlify.app/](https://floradesk.netlify.app/)
+
+
 Weather information requires an internet connection and location permission.
